@@ -49,7 +49,7 @@ def ev(B,K,W,Q):
  for r in range(8):
   z+=r*(B&x).bit_count()+(7-r)*(W&x).bit_count();x<<=4
  return v+6*z+6*((B&15).bit_count()+(W>>28).bit_count())+5*((K&CN).bit_count()-(Q&CN).bit_count())
-T={};H={};N=[0];LM=[9000]
+T={};N=[0];LM=[9000]
 X=Exception
 def k():
  N[0]+=1
@@ -58,10 +58,11 @@ def qs(B,K,W,Q,s,al,be,pl,nc):
  k()
  ms=gen(B,K,W,Q,s)
  if not ms:return-Z+pl
- v=ev(B,K,W,Q);v=-v if s else v;v+=8
+ v=ev(B,K,W,Q);v=-v if s else v
  if v>=be:return be
  if v>al:al=v
  if pl>24 or not ms[0][1]:return al
+ ms.sort(key=lambda m:-m[1].bit_count())
  for m in ms:
   v=-qs(*ap(B,K,W,Q,s,m),1-s,-be,-al,pl+1,0 if m[1] else nc+1)
   if v>al:al=v
@@ -80,7 +81,7 @@ def sr(B,K,W,Q,s,d,al,be,pl,nc):
  ms=gen(B,K,W,Q,s)
  if not ms:return-Z+pl
  oa=al;bv=-Z;bs=ms[0]
- ms.sort(key=lambda m:(0 if e and m==e[3]else 1,-m[1].bit_count(),-H.get(m[0],0)))
+ ms.sort(key=lambda m:(0 if e and m==e[3]else 1,-m[1].bit_count()))
  for i,m in enumerate(ms):
   n2=0 if m[1] else nc+1
   q=d-1-(i>2 and d>2 and m[1]==m[2]==0)
@@ -89,8 +90,7 @@ def sr(B,K,W,Q,s,d,al,be,pl,nc):
   if al<v<be:v=-sr(*ap(B,K,W,Q,s,m),1-s,d-1,-be,-al,pl+1,n2)
   if v>bv:bv=v;bs=m
   if v>al:al=v
-  if al>=be:
-   H[m[0]]=H.get(m[0],0)+d*d;break
+  if al>=be:break
  f=1 if bv>=be else 2 if bv<=oa else 0
  if len(T)>2e5:T.clear()
  T[y]=(d,bv,f,bs)
